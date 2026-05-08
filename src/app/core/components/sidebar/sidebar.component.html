@@ -1,0 +1,120 @@
+<aside class="w-64 bg-white border-r border-[#E5E5E5] flex flex-col h-full shrink-0 font-['Inter']">
+  <!-- Logo Section -->
+  <div class="py-10 px-8 flex flex-col items-center gap-2">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 bg-[#163572] rounded flex items-center justify-center">
+        <span class="text-white font-bold text-xl">I</span>
+      </div>
+      <div class="flex flex-col">
+        <span class="text-[#163572] font-bold text-xs tracking-widest uppercase">Integrity</span>
+        <span class="text-slate-400 text-[10px] tracking-[0.3em] uppercase">Solutions</span>
+      </div>
+    </div>
+    <span class="mt-4 text-[#163572] font-bold text-sm tracking-widest">SGP.</span>
+  </div>
+
+  <!-- Navigation Section -->
+  <nav class="flex-1 overflow-y-auto py-4 custom-scrollbar">
+    <ul class="space-y-1">
+      <li>
+        <a routerLink="/dashboard" class="flex items-center gap-4 px-8 py-3 text-slate-500 hover:text-[#163572] transition-colors">
+          <span class="material-icons text-xl">dashboard</span>
+          <span class="text-sm font-medium">Dashboard</span>
+        </a>
+      </li>
+
+      <li>
+        <a routerLink="/proyectos" class="flex items-center gap-4 px-8 py-3 text-slate-500 hover:text-[#163572] transition-colors">
+          <span class="material-icons text-xl">business_center</span>
+          <span class="text-sm font-medium">Proyectos</span>
+        </a>
+      </li>
+
+      <!-- Time Report Section -->
+      <li>
+        <div (click)="toggleTimeReport()" class="flex items-center justify-between px-8 py-3 text-slate-500 hover:text-[#163572] cursor-pointer transition-colors" [class.text-[#163572]]="isTimeReportOpen()">
+          <div class="flex items-center gap-4">
+            <span class="material-icons text-xl">update</span>
+            <span class="text-sm font-medium">Time Report</span>
+          </div>
+          <span class="material-icons text-sm transition-transform duration-300" [class.rotate-180]="isTimeReportOpen()">expand_more</span>
+        </div>
+
+        <ul *ngIf="isTimeReportOpen()" class="mt-1 animate-in slide-in-from-top-1 duration-200">
+          <li>
+            <a routerLink="/time-report/actividades" routerLinkActive="bg-blue-50 text-[#163572] font-bold" class="flex items-center gap-4 pl-12 py-2.5 text-slate-500 hover:text-[#163572] transition-colors mx-4 rounded-lg">
+              <span class="material-icons text-lg">assignment</span>
+              <span class="text-[13px] font-medium">Actividades</span>
+            </a>
+          </li>
+          <li>
+            <a routerLink="/time-report/carga" routerLinkActive="bg-blue-50 text-[#163572] font-bold" class="flex items-center gap-4 pl-12 py-2.5 text-slate-500 hover:text-[#163572] transition-colors mx-4 rounded-lg">
+              <span class="material-icons text-lg">upload</span>
+              <span class="text-[13px] font-medium">Carga de Actividades</span>
+            </a>
+          </li>
+          <li>
+            <a routerLink="/time-report/seguimiento" routerLinkActive="bg-blue-50 text-[#163572] font-bold" class="flex items-center gap-4 pl-12 py-2.5 text-slate-500 hover:text-[#163572] transition-colors mx-4 rounded-lg">
+              <span class="material-icons text-lg">edit_note</span>
+              <span class="text-[13px] font-medium">Seguimiento</span>
+            </a>
+          </li>
+        </ul>
+      </li>
+
+      <li>
+        <a routerLink="/colaboradores" class="flex items-center gap-4 px-8 py-3 text-slate-500 hover:text-[#163572] transition-colors">
+          <span class="material-icons text-xl">people</span>
+          <span class="text-sm font-medium">Colaboradores</span>
+        </a>
+      </li>
+
+      <li>
+        <a routerLink="/clientes" class="flex items-center gap-4 px-8 py-3 text-slate-500 hover:text-[#163572] transition-colors">
+          <span class="material-icons text-xl">person_add</span>
+          <span class="text-sm font-medium">Clientes</span>
+        </a>
+      </li>
+
+      <li>
+        <a routerLink="/lideres" class="flex items-center gap-4 px-8 py-3 text-slate-500 hover:text-[#163572] transition-colors">
+          <span class="material-icons text-xl">stars</span>
+          <span class="text-sm font-medium">Líderes</span>
+        </a>
+      </li>
+
+      <!-- Configuración -->
+      <li>
+        <div (click)="toggleConfig()" class="flex items-center justify-between px-8 py-3 text-slate-500 hover:text-[#163572] cursor-pointer transition-colors">
+          <div class="flex items-center gap-4">
+            <span class="material-icons text-xl">settings</span>
+            <span class="text-sm font-medium">Configuración</span>
+          </div>
+          <span class="material-icons text-sm" [class.rotate-180]="isConfigOpen()">expand_more</span>
+        </div>
+      </li>
+
+      <!-- Reportes -->
+      <li>
+        <div (click)="toggleReportes()" class="flex items-center justify-between px-8 py-3 text-slate-500 hover:text-[#163572] cursor-pointer transition-colors">
+          <div class="flex items-center gap-4">
+            <span class="material-icons text-xl">description</span>
+            <span class="text-sm font-medium">Reportes</span>
+          </div>
+          <span class="material-icons text-sm" [class.rotate-180]="isReportesOpen()">expand_more</span>
+        </div>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Profile Footer -->
+  <div class="p-8 border-t border-[#E5E5E5] bg-white">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-[#163572] font-bold">M</div>
+      <div class="flex flex-col">
+        <span class="text-xs font-bold text-slate-700">Marlene...</span>
+        <span class="text-[10px] text-slate-400">Administrador</span>
+      </div>
+    </div>
+  </div>
+</aside>

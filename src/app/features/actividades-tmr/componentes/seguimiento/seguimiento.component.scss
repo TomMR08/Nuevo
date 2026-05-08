@@ -1,0 +1,13 @@
+:host {
+  display: block;
+}
+
+// Custom styles for specific elements not covered by Tailwind or needing more control
+input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.6;
+
+  &:hover {
+    opacity: 1;
+  }
+}

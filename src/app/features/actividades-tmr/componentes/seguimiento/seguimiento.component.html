@@ -1,0 +1,244 @@
+<div class="px-8 py-4 space-y-6 animate-in fade-in duration-700 bg-white min-h-full">
+  <!-- Header -->
+  <div class="flex justify-between items-center bg-white">
+    <h1 class="text-3xl font-bold text-[#163572] leading-tight"></h1>
+
+    <div class="flex items-center gap-6">
+      <div class="enterprise-card px-6 py-2.5 flex items-center gap-4 bg-white border border-[#E5E5E5] rounded-lg">
+        <span class="material-icons text-slate-400 text-lg">schedule</span>
+        <span class="text-sm font-medium text-slate-600">Horas por registrar: <span class="font-bold">96.50
+            h</span></span>
+      </div>
+
+      <button
+        class="px-6 py-2.5 bg-[#163572] text-white rounded-lg text-sm font-bold flex items-center gap-2 shadow-sm">
+        <span class="material-icons text-sm">download</span>
+        Reporte
+        <span class="material-icons text-sm">expand_more</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="enterprise-card p-4 bg-white border border-[#E5E5E5] rounded-xl flex items-center gap-4">
+    <div class="relative w-72">
+      <span class="material-icons absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 text-lg">search</span>
+      <input type="text" placeholder="Buscar colaborador, proyecto, cliente..."
+        class="w-full pl-12 pr-4 py-2.5 border border-[#E5E5E5] rounded-lg text-sm bg-white outline-none">
+    </div>
+
+    <!-- Selector de Clientes Dinámico -->
+    <div class="w-56 relative">
+      <select [value]="selectedCliente()" (change)="onClienteChange($event)"
+        class="w-full px-4 py-2.5 border border-[#E5E5E5] rounded-lg text-sm bg-white outline-none appearance-none font-bold text-[#163572] uppercase">
+        <option>TODOS LOS CLIENTES</option>
+        @for (cliente of clientes(); track cliente) {
+        <option [value]="cliente">{{ cliente }}</option>
+        }
+      </select>
+      <span
+        class="material-icons absolute right-3 top-1/2 -translate-y-1/2 text-slate-300 pointer-events-none">expand_more</span>
+    </div>
+
+    <!-- Fechas con Funcionalidad de Selección Nativa -->
+    <div class="flex items-center gap-3">
+      <div class="relative">
+        <label
+          class="absolute -top-2 left-3 px-1 bg-white text-[9px] text-slate-400 font-bold uppercase tracking-tighter">Fecha
+          desde</label>
+        <div class="flex items-center border border-[#E5E5E5] rounded-lg px-3 py-2.5 relative">
+          <input type="text" value="01/04/2026" #txtDesde (focus)="$any($event.target).select()"
+            (click)="$any($event.target).select()"
+            class="text-xs text-slate-600 font-medium w-20 outline-none bg-transparent">
+          <span class="material-icons text-slate-300 text-sm cursor-pointer"
+            (click)="pkDesde.showPicker()">calendar_today</span>
+          <input type="date" #pkDesde (change)="txtDesde.value = $any($event.target).value"
+            class="absolute opacity-0 w-0 h-0">
+        </div>
+      </div>
+      <div class="relative">
+        <label
+          class="absolute -top-2 left-3 px-1 bg-white text-[9px] text-slate-400 font-bold uppercase tracking-tighter">Fecha
+          hasta</label>
+        <div class="flex items-center border border-[#E5E5E5] rounded-lg px-3 py-2.5 relative">
+          <input type="text" value="30/04/2026" #txtHasta (focus)="$any($event.target).select()"
+            (click)="$any($event.target).select()"
+            class="text-xs text-slate-600 font-medium w-20 outline-none bg-transparent">
+          <span class="material-icons text-slate-300 text-sm cursor-pointer"
+            (click)="pkHasta.showPicker()">calendar_today</span>
+          <input type="date" #pkHasta (change)="txtHasta.value = $any($event.target).value"
+            class="absolute opacity-0 w-0 h-0">
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 ml-auto">
+      <span class="text-[11px] font-bold text-slate-400 uppercase tracking-tighter mr-2">Periodo:</span>
+      <div class="flex p-1 bg-slate-50 border border-[#E5E5E5] rounded-lg">
+        <button (click)="setPeriodo('quincena')" [class.bg-white]="periodoSeleccionado() === 'quincena'"
+          [class.text-[#163572]]="periodoSeleccionado() === 'quincena'"
+          [class.shadow-sm]="periodoSeleccionado() === 'quincena'" [class.border]="periodoSeleccionado() === 'quincena'"
+          [class.border-[#E5E5E5]]="periodoSeleccionado() === 'quincena'"
+          [class.text-slate-400]="periodoSeleccionado() !== 'quincena'"
+          class="px-4 py-1.5 text-[11px] font-bold rounded-md flex items-center gap-1 transition-all">
+          <span *ngIf="periodoSeleccionado() === 'quincena'" class="material-icons text-sm">check</span>
+          Quincena
+        </button>
+        <button (click)="setPeriodo('mes')" [class.bg-white]="periodoSeleccionado() === 'mes'"
+          [class.text-[#163572]]="periodoSeleccionado() === 'mes'" [class.shadow-sm]="periodoSeleccionado() === 'mes'"
+          [class.border]="periodoSeleccionado() === 'mes'" [class.border-[#E5E5E5]]="periodoSeleccionado() === 'mes'"
+          [class.text-slate-400]="periodoSeleccionado() !== 'mes'"
+          class="px-4 py-1.5 text-[11px] font-bold rounded-md flex items-center gap-1 transition-all">
+          <span *ngIf="periodoSeleccionado() === 'mes'" class="material-icons text-sm">check</span>
+          Mes Completo
+        </button>
+      </div>
+      <button class="ml-4 px-8 py-2.5 bg-green-200/50 text-white rounded-lg text-sm font-bold flex items-center gap-2">
+        <span class="material-icons text-sm text-white">check_circle</span>
+        Aprobar
+      </button>
+    </div>
+  </div>
+
+  <!-- Table Container (El Cuadro Completo) -->
+  <div
+    class="enterprise-card bg-white border border-[#E5E5E5] rounded-xl overflow-hidden shadow-sm flex flex-col min-h-[600px]">
+    <div class="flex-1 overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead class="bg-white border-b border-[#E5E5E5] sticky top-0 z-10">
+          <tr>
+            <th class="px-6 py-4"><input type="checkbox" class="rounded border-slate-300"></th>
+            <th class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-tighter">Colaborador</th>
+            <th class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-tighter">Proyecto</th>
+            <th class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-tighter">Cliente</th>
+            <th class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-tighter">Líder Técnico</th>
+            <th class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-tighter text-center">Horas</th>
+            <th class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-tighter">Estado</th>
+            <th class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-tighter text-center">Reporte
+            </th>
+            <th class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-tighter text-center">Completar
+            </th>
+            <th class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-tighter text-center">Acciones
+            </th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-[#E5E5E5]">
+          @for (item of actividadesPaginadas(); track item.id) {
+          <tr class="hover:bg-slate-50/50 transition-colors">
+            <td class="px-6 py-4"><input type="checkbox" class="rounded border-slate-300"></td>
+            <td class="px-6 py-4">
+              <div class="flex flex-col">
+                <span class="text-[13px] font-bold text-slate-700">{{ item.colaborador.nombre }}</span>
+              </div>
+            </td>
+            <td class="px-6 py-4 text-[12px] text-slate-500 max-w-[200px] truncate">{{ item.proyecto }}</td>
+            <td class="px-6 py-4 text-[12px] text-slate-500 uppercase">{{ item.cliente }}</td>
+            <td class="px-6 py-4 text-[12px] text-slate-500">{{ item.liderTecnico }}</td>
+            <td class="px-6 py-4 text-[12px] font-bold text-slate-600 text-center">{{ item.nroHoras | number:'1.2-2' }}
+              h</td>
+            <td class="px-6 py-4">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full" [class.bg-amber-400]="item.estado !== 'Aprobado'"
+                  [class.bg-green-500]="item.estado === 'Aprobado'"></span>
+                <span class="text-[11px] font-medium" [class.text-amber-600]="item.estado !== 'Aprobado'"
+                  [class.text-green-600]="item.estado === 'Aprobado'">
+                  {{ item.estado === 'Aprobado' ? 'Completo' : 'En progreso' }}
+                </span>
+              </div>
+            </td>
+            <td class="px-6 py-4 text-[12px] text-slate-500 text-center">{{ item.diasConReporte }}</td>
+            <td class="px-6 py-4 text-[12px] text-slate-500 text-center">{{ item.diasACompletar }}</td>
+            <td class="px-6 py-4 text-center">
+              <button class="text-slate-300 hover:text-slate-500 transition-colors"><span
+                  class="material-icons">more_vert</span></button>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination Footer -->
+    <div
+      class="px-8 py-4 border-t border-[#E5E5E5] flex justify-between items-center bg-white text-[12px] text-slate-500 mt-auto">
+      <div class="flex items-center gap-4">
+        <span>Items per page:</span>
+        <div class="relative">
+          <select [value]="itemsPerPage()" (change)="onItemsPerPageChange($event)"
+            class="border border-[#E5E5E5] rounded px-3 py-1.5 bg-white appearance-none pr-8 outline-none focus:border-blue-400 transition-colors">
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+          </select>
+          <span
+            class="material-icons absolute right-1 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none">expand_more</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-8">
+        <span class="font-medium">{{ paginationLabel() }}</span>
+        <div class="flex gap-6">
+          <button (click)="prevPage()" [disabled]="!canPrev()" [class.text-slate-300]="!canPrev()"
+            [class.text-slate-600]="canPrev()" [class.cursor-not-allowed]="!canPrev()"
+            class="flex items-center transition-colors">
+            <span class="material-icons text-xl">chevron_left</span>
+          </button>
+          <button (click)="nextPage()" [disabled]="!canNext()" [class.text-slate-300]="!canNext()"
+            [class.text-slate-600]="canNext()" [class.cursor-not-allowed]="!canNext()"
+            class="flex items-center transition-colors">
+            <span class="material-icons text-xl">chevron_right</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom KPI Cards -->
+  <div class="grid grid-cols-5 gap-4 pt-2 bg-white">
+    <div class="enterprise-card p-6 bg-white border border-[#E5E5E5] rounded-xl flex items-center gap-4">
+      <div class="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center text-[#163572]"><span
+          class="material-icons">schedule</span></div>
+      <div>
+        <p class="text-[10px] font-bold text-slate-400 uppercase">Horas por registrar</p>
+        <p class="text-lg font-bold text-[#163572]">96.50 h</p>
+        <p class="text-[10px] text-slate-300">Pendientes por completar</p>
+      </div>
+    </div>
+    <div class="enterprise-card p-6 bg-white border border-[#E5E5E5] rounded-xl flex items-center gap-4">
+      <div class="w-12 h-12 rounded-full bg-green-50 flex items-center justify-center text-green-600"><span
+          class="material-icons">check_circle</span></div>
+      <div>
+        <p class="text-[10px] font-bold text-slate-400 uppercase">Horas registradas</p>
+        <p class="text-lg font-bold text-green-600">1,473.50 h</p>
+        <p class="text-[10px] text-slate-300">Total del periodo</p>
+      </div>
+    </div>
+    <div class="enterprise-card p-6 bg-white border border-[#E5E5E5] rounded-xl flex items-center gap-4">
+      <div class="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center text-[#163572]"><span
+          class="material-icons">calendar_today</span></div>
+      <div>
+        <p class="text-[10px] font-bold text-slate-400 uppercase">Promedio por día</p>
+        <p class="text-lg font-bold text-[#163572]">73.68 h</p>
+        <p class="text-[10px] text-slate-300">Horas registradas</p>
+      </div>
+    </div>
+    <div class="enterprise-card p-6 bg-white border border-[#E5E5E5] rounded-xl flex items-center gap-4">
+      <div class="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center text-[#163572]"><span
+          class="material-icons">group</span></div>
+      <div>
+        <p class="text-[10px] font-bold text-slate-400 uppercase">Colaboradores activos</p>
+        <p class="text-lg font-bold text-[#163572]">10</p>
+        <p class="text-[10px] text-slate-300">Con reporte en el periodo</p>
+      </div>
+    </div>
+    <div class="enterprise-card p-6 bg-white border border-[#E5E5E5] rounded-xl flex items-center gap-4">
+      <div class="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center text-[#163572]"><span
+          class="material-icons">business</span></div>
+      <div>
+        <p class="text-[10px] font-bold text-slate-400 uppercase">Proyectos</p>
+        <p class="text-lg font-bold text-[#163572]">8</p>
+        <p class="text-[10px] text-slate-300">Con actividades</p>
+      </div>
+    </div>
+  </div>
+</div>

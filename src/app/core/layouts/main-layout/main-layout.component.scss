@@ -1,0 +1,25 @@
+.nav-item {
+  @apply flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-[#163572] transition-all duration-300 cursor-pointer;
+  
+  &.active-link {
+    @apply bg-slate-100 text-primary font-semibold;
+    border-left: 4px solid #163572;
+    border-radius: 0 8px 8px 0;
+  }
+}
+
+.nav-sub-item {
+  @apply flex items-center gap-3 px-4 py-2 rounded-lg text-slate-500 hover:text-primary transition-all duration-300 cursor-pointer;
+  
+  &.active-sub-link {
+    @apply text-primary font-semibold;
+  }
+}
+
+:host {
+  --primary-color: #163572;
+}
+
+.material-icons {
+  font-size: 20px;
+}

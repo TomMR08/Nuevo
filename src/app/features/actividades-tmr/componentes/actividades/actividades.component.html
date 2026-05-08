@@ -1,0 +1,369 @@
+<div class="px-8 py-4 space-y-6 animate-in fade-in duration-700 bg-white min-h-full">
+  <!-- Top Header -->
+  <div class="flex justify-between items-center bg-white">
+    <h1 class="text-3xl font-bold text-[#163572] leading-tight">Time Report</h1>
+
+    <div class="flex items-center gap-4">
+      <div class="enterprise-card px-6 py-2 flex items-center gap-4 bg-white border border-[#E5E5E5] rounded-lg">
+        <span class="material-icons text-slate-400 text-lg">schedule</span>
+        <span class="text-sm font-medium text-slate-600">Horas Registradas: <span class="font-bold">{{ horasMes() | number:'1.2-2' }} h</span></span>
+      </div>
+
+      <button (click)="openAddActivityModal()"
+        class="px-6 py-2.5 bg-[#163572] text-white rounded-lg text-sm font-bold flex items-center gap-2 shadow-sm transition-all active:scale-95">
+        Agregar Actividad
+      </button>
+    </div>
+  </div>
+
+  <!-- Calendar Controls & Legend -->
+  <div class="flex items-center justify-between bg-white pt-2">
+    <div class="flex items-center gap-4">
+      <div class="flex gap-2">
+        <button (click)="prevMonth()"
+          class="w-10 h-10 border border-[#E5E5E5] rounded-lg flex items-center justify-center text-slate-400 hover:bg-slate-50 transition-colors">
+          <span class="material-icons">chevron_left</span>
+        </button>
+        <button (click)="nextMonth()"
+          class="w-10 h-10 border border-[#E5E5E5] rounded-lg flex items-center justify-center text-slate-400 hover:bg-slate-50 transition-colors">
+          <span class="material-icons">chevron_right</span>
+        </button>
+      </div>
+      <button
+        class="px-6 py-2 border border-[#E5E5E5] rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">Hoy</button>
+    </div>
+
+    <!-- Month Display -->
+    <div class="flex items-center gap-2">
+      <span class="text-2xl font-medium text-slate-700 capitalize">{{ months[currentDate().getMonth()] }} de {{
+        currentDate().getFullYear() }}</span>
+    </div>
+
+    <div class="flex items-center gap-6 text-[11px] font-medium text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-[#163572] opacity-60"></span>
+        Con horas
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-amber-200"></span>
+        Parcial
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-[#EFF6FF] border border-blue-100"></span>
+        Fines de semana
+      </div>
+      <!-- Nueva Leyenda para Feriados -->
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-[#cbffef]"></span>
+        Feriados
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Calendar Grid -->
+  <div class="enterprise-card bg-white border border-[#E5E5E5] rounded-xl overflow-hidden shadow-sm">
+    <div class="grid grid-cols-7 bg-white">
+      @for (day of weekDays; track day) {
+      <div class="text-center py-3 text-sm font-bold text-slate-700 border-r border-[#E5E5E5] last:border-r-0">{{ day }}
+      </div>
+      }
+    </div>
+
+    <div class="grid grid-cols-7 bg-white border-t border-[#E5E5E5]">
+      @for (day of calendarDays; track day.date.getTime(); let i = $index) {
+      <div (click)="openAddActivityModal(day.date)"
+        class="aspect-[16/9] p-4 border-r border-b border-[#E5E5E5] cursor-pointer relative transition-all group"
+        [class.bg-[#cbffef]]="day.isHoliday"
+        [class.bg-[#EFF6FF]]="!day.isToday && !day.isHoliday && (i % 7 === 0 || i % 7 === 6)"
+        [class.bg-[#FFFBEB]]="day.isToday && !day.isHoliday"
+        [class.bg-white]="!day.isToday && !day.isHoliday && !(i % 7 === 0 || i % 7 === 6)">
+
+        <span class="absolute top-3 right-4 text-xs font-medium" [class.text-white]="day.isHoliday"
+          [class.text-slate-300]="!day.isCurrentMonth && !day.isHoliday"
+          [class.text-slate-500]="day.isCurrentMonth && !day.isHoliday">
+          {{ day.date | date:'d' }}
+        </span>
+
+        <div class="h-full flex items-end justify-center pb-2">
+          <span class="text-[11px] font-bold" [class.text-white]="day.isHoliday" [class.text-[#163572]]="!day.isHoliday"
+            [class.invisible]="!day.isCurrentMonth">
+            {{ day.hours | number:'1.2-2' }} h
+          </span>
+        </div>
+      </div>
+      }
+    </div>
+  </div>
+
+  <!-- Bottom KPI Panel (Ahora Dinámico) -->
+  <div class="flex justify-between items-start pt-4 bg-white">
+    <div class="grid grid-cols-4 gap-6 flex-1 mr-12">
+      <div class="flex items-center gap-4 border-r border-slate-100 pr-6">
+        <div class="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center text-[#163572]"><span
+            class="material-icons text-xl">schedule</span></div>
+        <div>
+          <p class="text-[10px] font-bold text-slate-400 uppercase">Horas por registrar</p>
+          <p class="text-lg font-bold text-[#163572]">{{ horasPorRegistrarHoy() | number:'1.2-2' }} h</p>
+          <p class="text-[10px] text-slate-300">Horas pendientes del día</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-4 border-r border-slate-100 pr-6">
+        <div class="w-10 h-10 rounded-full bg-green-50 flex items-center justify-center text-green-600"><span
+            class="material-icons text-xl">check_circle</span></div>
+        <div>
+          <p class="text-[10px] font-bold text-slate-400 uppercase">Horas registradas</p>
+          <p class="text-lg font-bold text-green-600">{{ horasRegistradasHoy() | number:'1.2-2' }} h</p>
+          <p class="text-[10px] text-slate-300">Total del día</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-4 border-r border-slate-100 pr-6">
+        <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-[#163572]"><span
+            class="material-icons text-xl">calendar_today</span></div>
+        <div>
+          <p class="text-[10px] font-bold text-slate-400 uppercase">Horas de la semana</p>
+          <p class="text-lg font-bold text-[#163572]">{{ horasSemana() | number:'1.2-2' }} h</p>
+          <p class="text-[10px] text-slate-300">Total acumulado</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center text-[#163572]"><span
+            class="material-icons text-xl">analytics</span></div>
+        <div>
+          <p class="text-[10px] font-bold text-slate-400 uppercase">Horas del mes</p>
+          <p class="text-lg font-bold text-[#163572]">{{ horasMes() | number:'1.2-2' }} h</p>
+          <p class="text-[10px] text-slate-300">Total acumulado</p>
+        </div>
+      </div>
+    </div>
+
+    <button (click)="openReportModal()"
+      class="px-6 py-2.5 border border-[#163572] text-[#163572] rounded-lg text-sm font-bold flex items-center gap-2 hover:bg-slate-50 transition-colors">
+      <span class="material-icons text-lg">description</span>
+      Generar Reporte
+    </button>
+  </div>
+</div>
+
+<!-- Modal: Generar Reporte -->
+@if (isReportModalOpen()) {
+  <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-[30px] shadow-2xl border border-[#E5E5E5] overflow-hidden p-8 animate-in zoom-in duration-300">
+      <h2 class="text-[28px] font-medium text-slate-800 mb-2">Generar Reporte</h2>
+      <p class="text-sm text-slate-500 mb-8">Empleado: <span class="text-slate-400 font-normal ml-2">Administrador Administrador</span></p>
+
+      <div class="space-y-8">
+        <div class="relative">
+          <select [value]="reportSelectedCliente()" (change)="reportSelectedCliente.set($any($event.target).value)"
+            class="w-full px-4 py-3.5 border-2 border-[#163572] rounded-lg text-sm bg-white outline-none appearance-none font-medium text-slate-700">
+            <option value="" disabled selected>Cliente</option>
+            @for (cliente of clientes(); track cliente) {
+              <option [value]="cliente">{{ cliente }}</option>
+            }
+          </select>
+          <span class="material-icons absolute right-3 top-1/2 -translate-y-1/2 text-red-600 pointer-events-none">arrow_drop_down</span>
+        </div>
+        <div class="relative">
+          <label class="absolute -top-2 left-3 px-1 bg-white text-[10px] font-medium text-slate-400 z-10">Año*</label>
+          <select [value]="reportSelectedYear()" (change)="reportSelectedYear.set($any($event.target).value)"
+            class="w-full px-4 py-3 border border-[#E5E5E5] rounded-lg text-sm bg-white outline-none appearance-none font-medium text-slate-700">
+            @for (year of years; track year) {
+              <option [value]="year">{{ year }}</option>
+            }
+          </select>
+          <span class="material-icons absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">arrow_drop_down</span>
+        </div>
+        <div class="relative">
+          <label class="absolute -top-2 left-3 px-1 bg-white text-[10px] font-medium text-slate-400 z-10">Mes*</label>
+          <select [value]="reportSelectedMonth()" (change)="reportSelectedMonth.set($any($event.target).value)"
+            class="w-full px-4 py-3 border border-[#E5E5E5] rounded-lg text-sm bg-white outline-none appearance-none font-medium text-slate-700">
+            @for (m of monthsFull; track m) {
+              <option [value]="m">{{ m }}</option>
+            }
+          </select>
+          <span class="material-icons absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">arrow_drop_down</span>
+        </div>
+      </div>
+      <div class="mt-12 flex justify-end items-center gap-8">
+        <button (click)="closeReportModal()" class="text-[#163572] text-sm font-medium hover:underline">Cancelar</button>
+        <button (click)="generateReport()" class="px-10 py-3.5 bg-[#163572] text-white rounded-full text-sm font-bold shadow-lg shadow-blue-900/20 active:scale-95 transition-all">Generar</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Modal: Agregar Actividad -->
+@if (isModalOpen()) {
+<div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+  <div class="bg-white w-full max-w-2xl rounded-[15px] shadow-2xl border border-[#E5E5E5] overflow-hidden">
+    <div class="px-10 py-8 flex justify-between items-center bg-white">
+      <h2 class="text-[28px] font-medium text-slate-800">Agregar actividad</h2>
+      <button (click)="closeModal()" class="text-slate-300 hover:text-slate-500"><span
+          class="material-icons">close</span></button>
+    </div>
+
+    <div class="px-10 py-2 space-y-8 bg-white max-h-[75vh] overflow-y-auto custom-scrollbar">
+      <div class="relative group">
+        <label class="absolute -top-2.5 left-3 px-1 bg-white text-[11px] font-medium text-blue-600 z-10">Tipo de
+          Actividad*</label>
+        <div class="flex items-center gap-3">
+          <select [value]="selectedTipo()" (change)="selectedTipo.set($any($event.target).value)"
+            class="w-full px-4 py-3 border-2 border-blue-600 rounded-lg text-sm bg-white outline-none appearance-none">
+            <option>Desarrollo</option>
+            <option>Soporte</option>
+          </select>
+          <span class="material-icons text-blue-500 cursor-help">help</span>
+        </div>
+      </div>
+
+      <div class="relative group">
+        <label class="absolute -top-2 left-3 px-1 bg-white text-[11px] font-medium text-slate-400 z-10">Proyecto*</label>
+        <div class="flex items-center gap-3">
+          <select [value]="selectedProyecto()" (change)="selectedProyecto.set($any($event.target).value)"
+            class="w-full px-4 py-3 border border-[#E5E5E5] rounded-lg text-sm bg-white outline-none appearance-none">
+            <option>Proyecto bolsa de empleo</option>
+          </select>
+          <span class="material-icons text-blue-500 cursor-help">help</span>
+        </div>
+      </div>
+
+      <div class="relative group">
+        <label class="absolute -top-2 left-3 px-1 bg-white text-[11px] font-medium text-slate-400 z-10">Código de
+          Requerimiento*</label>
+        <div class="flex items-center gap-3">
+          <div class="w-full relative">
+            <input type="text" [value]="requirementCode()" (input)="requirementCode.set($any($event.target).value)"
+              class="w-full px-4 py-3 border border-[#E5E5E5] rounded-lg text-sm bg-white outline-none">
+            <span class="absolute right-3 bottom-1 text-[10px] text-slate-300">{{ requirementCode().length }}/50</span>
+          </div>
+          <span class="material-icons text-blue-500 cursor-help">help</span>
+        </div>
+      </div>
+
+      <div class="relative group">
+        <label class="absolute -top-2 left-3 px-1 bg-white text-[11px] font-medium text-slate-400 z-10">Descripción</label>
+        <div class="flex items-center gap-3">
+          <div class="w-full relative">
+            <textarea [value]="description()" (input)="description.set($any($event.target).value)"
+              class="w-full px-4 py-3 border border-[#E5E5E5] rounded-lg text-sm bg-white outline-none resize-none"
+              rows="4"></textarea>
+            <span class="absolute right-3 bottom-2 text-[10px] text-slate-300">{{ description().length }}/350</span>
+          </div>
+          <span class="material-icons text-blue-500 cursor-help">help</span>
+        </div>
+      </div>
+
+      @if (!isRecurrente()) {
+      <div class="grid grid-cols-2 gap-8 animate-in fade-in">
+        <div class="relative group">
+          <label class="absolute -top-2 left-3 px-1 bg-white text-[11px] font-medium text-slate-400 z-10">Fecha
+            Actividad*</label>
+          <div class="w-full relative">
+            <input type="text" [value]="selectedDateForActivity()" (input)="applyDateMask($event, 'main')"
+              (focus)="$any($event.target).select()" (click)="$any($event.target).select()"
+              class="w-full px-4 py-3 border border-[#E5E5E5] rounded-lg text-sm bg-white outline-none pr-10">
+            <span class="material-icons absolute right-3 top-3.5 text-slate-400 cursor-pointer text-xl"
+              (click)="pk.showPicker()">calendar_today</span>
+            <input type="date" #pk [value]="getSystemDate(selectedDateForActivity())"
+              (change)="onNativeDateChange($event, 'main')" class="absolute opacity-0 w-0 h-0">
+          </div>
+        </div>
+        <div class="relative group">
+          <label class="absolute -top-2 left-3 px-1 bg-white text-[11px] font-medium text-slate-400 z-10">Número de
+            Horas*</label>
+          <input type="number" [value]="hours()" min="0" (input)="onHoursChange($any($event.target).value, 'single')"
+            class="w-full px-4 py-3 border border-[#E5E5E5] rounded-lg text-sm bg-white outline-none">
+        </div>
+      </div>
+      }
+
+      <div class="space-y-6 pt-2 pb-6">
+        <div class="flex items-center gap-3">
+          <div (click)="isRecurrente.set(!isRecurrente())"
+            class="w-6 h-6 rounded flex items-center justify-center cursor-pointer transition-all border-2"
+            [class.bg-blue-600]="isRecurrente()" [class.border-blue-600]="isRecurrente()"
+            [class.border-slate-300]="!isRecurrente()">
+            @if (isRecurrente()) { <span class="material-icons text-white text-base">check</span> }
+          </div>
+          <label class="text-sm font-medium text-slate-600 cursor-pointer"
+            (click)="isRecurrente.set(!isRecurrente())">Actividad Recurrente</label>
+          <span class="material-icons text-blue-500 cursor-help">help</span>
+        </div>
+
+        @if (isRecurrente()) {
+        <div class="space-y-8 animate-in slide-in-from-top-4 duration-500">
+          <div class="grid grid-cols-2 gap-8">
+            <div class="relative group">
+              <label class="absolute -top-2 left-3 px-1 bg-white text-[11px] font-medium text-slate-400 z-10">Fecha
+                Inicio*</label>
+              <div class="w-full relative">
+                <input type="text" [value]="startDateRecurrente()" (input)="applyDateMask($event, 'start')"
+                  (focus)="$any($event.target).select()" (click)="$any($event.target).select()"
+                  class="w-full px-4 py-3 border border-[#E5E5E5] rounded-lg text-sm bg-white outline-none pr-10">
+                <span class="material-icons absolute right-3 top-3.5 text-slate-400 cursor-pointer text-xl"
+                  (click)="pkStart.showPicker()">calendar_today</span>
+                <input type="date" #pkStart [value]="getSystemDate(startDateRecurrente())"
+                  (change)="onNativeDateChange($event, 'start')" class="absolute opacity-0 w-0 h-0">
+              </div>
+            </div>
+            <div class="relative group">
+              <label class="absolute -top-2 left-3 px-1 bg-white text-[11px] font-medium text-slate-400 z-10">Fecha
+                Fin*</label>
+              <div class="w-full relative">
+                <input type="text" [value]="endDateRecurrente()" (input)="applyDateMask($event, 'end')"
+                  (focus)="$any($event.target).select()" (click)="$any($event.target).select()"
+                  class="w-full px-4 py-3 border border-[#E5E5E5] rounded-lg text-sm bg-white outline-none pr-10">
+                <span class="material-icons absolute right-3 top-3.5 text-slate-400 cursor-pointer text-xl"
+                  (click)="pkEnd.showPicker()">calendar_today</span>
+                <input type="date" #pkEnd [value]="getSystemDate(endDateRecurrente())"
+                  (change)="onNativeDateChange($event, 'end')" class="absolute opacity-0 w-0 h-0">
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-8">
+            <div class="relative group">
+              <label class="absolute -top-2 left-3 px-1 bg-white text-[11px] font-medium text-slate-400 z-10">Horas por
+                día*</label>
+              <input type="number" [value]="horasPorDia()" min="0" (input)="onHoursChange($any($event.target).value, 'recurring')"
+                class="w-full px-4 py-3 border border-[#E5E5E5] rounded-lg text-sm bg-white outline-none">
+            </div>
+            <div class="flex flex-col gap-3 pt-1">
+              <div class="flex items-center gap-3">
+                <div (click)="incluirFinesSemana.set(!incluirFinesSemana())"
+                  class="w-4 h-4 rounded border flex items-center justify-center cursor-pointer transition-colors"
+                  [class.bg-blue-600]="incluirFinesSemana()" [class.border-blue-600]="incluirFinesSemana()"
+                  [class.border-slate-300]="!incluirFinesSemana()">
+                  @if (incluirFinesSemana()) { <span class="material-icons text-white text-[10px]">check</span> }
+                </div>
+                <span class="text-[11px] font-medium text-slate-500">Incluir fines de semana</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <div (click)="incluirFeriados.set(!incluirFeriados())"
+                  class="w-4 h-4 rounded border flex items-center justify-center cursor-pointer transition-colors"
+                  [class.bg-blue-600]="incluirFeriados()" [class.border-blue-600]="incluirFeriados()"
+                  [class.border-slate-300]="!incluirFeriados()">
+                  @if (incluirFeriados()) { <span class="material-icons text-white text-[10px]">check</span> }
+                </div>
+                <span class="text-[11px] font-medium text-slate-500">Incluir feriados</span>
+              </div>
+            </div>
+          </div>
+          @if (resumenRecurrencia()) {
+          <div class="p-4 bg-green-50 rounded-lg border border-green-100 flex items-center gap-3 animate-in fade-in">
+            <span class="material-icons text-green-600 text-lg">info</span>
+            <p class="text-[13px] text-green-800 font-medium italic">Se crearán {{ resumenRecurrencia()?.cantidad }}
+              actividades entre {{ resumenRecurrencia()?.desde }} y {{ resumenRecurrencia()?.hasta }}</p>
+          </div>
+          }
+        </div>
+        }
+      </div>
+    </div>
+    <div class="px-10 py-10 bg-white flex justify-end gap-4">
+      <button (click)="saveActivity()"
+        class="px-10 py-3 bg-[#163572] text-white rounded-full text-sm font-bold shadow-lg shadow-blue-900/20 active:scale-95 transition-all">Agregar</button>
+      <button (click)="closeModal()"
+        class="px-10 py-3 border border-blue-100 text-blue-600 rounded-full text-sm font-medium hover:bg-blue-50 transition-colors">Cancelar</button>
+    </div>
+  </div>
+</div>
+}

@@ -1,0 +1,28 @@
+.sidebar-container {
+  @apply w-64 bg-white border-r border-[#E5E5E5] flex flex-col h-full shrink-0;
+}
+
+.logo-section {
+  @apply py-10 px-8 flex items-center gap-3 bg-white;
+}
+
+.nav-link {
+  @apply flex items-center gap-4 px-8 py-4 text-slate-500 hover:text-[#163572] transition-all duration-200 cursor-pointer bg-white;
+  
+  .material-icons {
+    @apply text-[24px];
+  }
+  
+  span {
+    @apply text-[15px] font-medium;
+  }
+}
+
+.nav-link-active {
+  @apply text-[#163572] font-bold bg-white;
+  @apply bg-transparent;
+}
+
+.profile-footer {
+  @apply p-8 border-t border-[#E5E5E5] mt-auto bg-white;
+}

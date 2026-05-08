@@ -1,0 +1,11 @@
+.navbar-container {
+  @apply h-16 bg-white border-b border-[#E5E5E5] px-8 flex items-center justify-between shrink-0;
+}
+
+.search-input {
+  @apply w-full pl-10 pr-4 py-2 bg-[#F8FAFC] border border-[#E5E5E5] rounded-full text-sm outline-none focus:bg-white focus:border-blue-300 transition-all;
+}
+
+.profile-avatar {
+  @apply w-9 h-9 rounded-[10px] bg-[#163572] text-white flex items-center justify-center font-bold shadow-sm;
+}
